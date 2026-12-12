@@ -1,7 +1,4 @@
 http:
-  pprof:
-    port: {{ adguardhome_pprof_port }}
-    enabled: {{ adguardhome_pprof_enabled }}
   doh:
     routes:{% if adguardhome_doh_routes|length <= 0 %}
  []
@@ -12,6 +9,9 @@ http:
 {% endfor %}
 {% endif %}
     insecure_enabled: {{ adguardhome_doh_insecure_enabled }}
+  pprof:
+    port: {{ adguardhome_pprof_port }}
+    enabled: {{ adguardhome_pprof_enabled }}
   address: {{ adguardhome_webhost }}:{{ adguardhome_webport }}
   session_ttl: {{ adguardhome_web_session_ttl }}
 users:{% if adguardhome_users|length <= 0 %}
@@ -33,6 +33,15 @@ http_proxy: {{ adguardhome_http_proxy }}
 language: {{ adguardhome_language }}
 theme: {{ adguardhome_theme }}
 dns:
+  edns_client_subnet:
+    custom_ip: {{ adguardhome_edns_client_subnet_custom_ip }}
+    enabled: {{ adguardhome_edns_client_subnet }}
+    use_custom: {{ adguardhome_edns_client_subnet_use_custom }}
+  pending_requests:
+    enabled: {{ adguardhome_pending_requests_enabled }}
+  ipset_file: {{ adguardhome_ipset_file }}
+  upstream_dns_file: {{ adguardhome_upstream_dns_file }}
+  upstream_mode: {{ adguardhome_upstream_mode }}
   bind_hosts:{% if adguardhome_dnshosts|length <= 0 %}
  []
 {% else %}
@@ -41,11 +50,6 @@ dns:
     - {{ adguardhome_dnshost }}
 {% endfor %}
 {% endif %}
-  port: {{ adguardhome_dnsport }}
-  anonymize_client_ip: {{ adguardhome_anonymize_client_ip }}
-  ratelimit: {{ adguardhome_ratelimit }}
-  ratelimit_subnet_len_ipv4: {{ adguardhome_ratelimit_subnet_len_ipv4 }}
-  ratelimit_subnet_len_ipv6: {{ adguardhome_ratelimit_subnet_len_ipv6 }}
   ratelimit_whitelist:{% if adguardhome_ratelimit_whitelist|length <= 0 %}
  []
 {% else %}
@@ -54,55 +58,19 @@ dns:
     - {{ address }}
 {% endfor %}
 {% endif %}
-  refuse_any: {{ adguardhome_refuse_any }}
-  upstream_dns:{% if adguardhome_upstream_dns|length <= 0 %}
+  dns64_prefixes:{% if adguardhome_dns64_prefixes|length <= 0 %}
  []
 {% else %}
 
-{% for address in adguardhome_upstream_dns %}
-    - {{ address }}
+{% for prefix in adguardhome_dns64_prefixes %}
+    - {{ prefix }}
 {% endfor %}
 {% endif %}
-  upstream_dns_file: {{ adguardhome_upstream_dns_file }}
-  bootstrap_dns:{% if adguardhome_bootstrap_dns|length <= 0 %}
+  private_networks:{% if adguardhome_private_networks|length <= 0 %}
  []
 {% else %}
 
-{% for address in adguardhome_bootstrap_dns %}
-    - {{ address }}
-{% endfor %}
-{% endif %}
-  fallback_dns:{% if adguardhome_fallback_dns|length <= 0 %}
- []
-{% else %}
-
-{% for address in adguardhome_fallback_dns %}
-    - {{ address }}
-{% endfor %}
-{% endif %}
-  upstream_mode: {{ adguardhome_upstream_mode }}
-  fastest_timeout: {{ adguardhome_fastest_timeout }}
-  allowed_clients:{% if adguardhome_allowed_clients|length <= 0 %}
- []
-{% else %}
-
-{% for address in adguardhome_allowed_clients %}
-    - {{ address }}
-{% endfor %}
-{% endif %}
-  disallowed_clients:{% if adguardhome_disallowed_clients|length <= 0 %}
- []
-{% else %}
-
-{% for address in adguardhome_disallowed_clients %}
-    - {{ address }}
-{% endfor %}
-{% endif %}
-  blocked_hosts:{% if adguardhome_blocked_hosts|length <= 0 %}
- []
-{% else %}
-
-{% for address in adguardhome_blocked_hosts %}
+{% for address in adguardhome_private_networks %}
     - {{ address }}
 {% endfor %}
 {% endif %}
@@ -114,13 +82,22 @@ dns:
     - {{ address }}
 {% endfor %}
 {% endif %}
-  cache_enabled: {{ adguardhome_cache_enabled }}
-  cache_size: {{ adguardhome_cache_size }}
-  cache_ttl_min: {{ adguardhome_cache_ttl_min }}
-  cache_ttl_max: {{ adguardhome_cache_ttl_max }}
-  cache_optimistic: {{ adguardhome_cache_optimistic }}
-  cache_optimistic_answer_ttl: {{ adguardhome_cache_optimistic_answer_ttl }}
-  cache_optimistic_max_age: {{ adguardhome_cache_optimistic_max_age }}
+  allowed_clients:{% if adguardhome_allowed_clients|length <= 0 %}
+ []
+{% else %}
+
+{% for address in adguardhome_allowed_clients %}
+    - {{ address }}
+{% endfor %}
+{% endif %}
+  blocked_hosts:{% if adguardhome_blocked_hosts|length <= 0 %}
+ []
+{% else %}
+
+{% for address in adguardhome_blocked_hosts %}
+    - {{ address }}
+{% endfor %}
+{% endif %}
   bogus_nxdomain:{% if adguardhome_bogus_nxdomain|length <= 0 %}
  []
 {% else %}
@@ -129,14 +106,30 @@ dns:
     - {{ address }}
 {% endfor %}
 {% endif %}
-  aaaa_disabled: {{ adguardhome_aaaa_disabled}}
-  enable_dnssec: {{ adguardhome_enable_dnssec }}
-  edns_client_subnet:
-    custom_ip: {{ adguardhome_edns_client_subnet_custom_ip }}
-    enabled: {{ adguardhome_edns_client_subnet }}
-    use_custom: {{ adguardhome_edns_client_subnet_use_custom }}
-  max_goroutines: {{ adguardhome_max_goroutines }}
-  handle_ddr: {{ adguardhome_handle_ddr }}
+  bootstrap_dns:{% if adguardhome_bootstrap_dns|length <= 0 %}
+ []
+{% else %}
+
+{% for address in adguardhome_bootstrap_dns %}
+    - {{ address }}
+{% endfor %}
+{% endif %}
+  disallowed_clients:{% if adguardhome_disallowed_clients|length <= 0 %}
+ []
+{% else %}
+
+{% for address in adguardhome_disallowed_clients %}
+    - {{ address }}
+{% endfor %}
+{% endif %}
+  fallback_dns:{% if adguardhome_fallback_dns|length <= 0 %}
+ []
+{% else %}
+
+{% for address in adguardhome_fallback_dns %}
+    - {{ address }}
+{% endfor %}
+{% endif %}
   ipset:{% if adguardhome_ipset|length <= 0 %}
  []
 {% else %}
@@ -145,18 +138,6 @@ dns:
     - {{ address }}
 {% endfor %}
 {% endif %}
-  ipset_file: {{ adguardhome_ipset_file }}
-  bootstrap_prefer_ipv6: {{ adguardhome_bootstrap_prefer_ipv6 }}
-  upstream_timeout: {{ adguardhome_upstream_timeout }}
-  private_networks:{% if adguardhome_private_networks|length <= 0 %}
- []
-{% else %}
-
-{% for address in adguardhome_private_networks %}
-    - {{ address }}
-{% endfor %}
-{% endif %}
-  use_private_ptr_resolvers: {{ adguardhome_use_private_ptr_resolvers }}
   local_ptr_upstreams:{% if adguardhome_local_ptr_upstreams|length <= 0 %}
  []
 {% else %}
@@ -165,21 +146,40 @@ dns:
     - {{ address }}
 {% endfor %}
 {% endif %}
-  use_dns64: {{ adguardhome_use_dns64 }}
-  dns64_prefixes:{% if adguardhome_dns64_prefixes|length <= 0 %}
+  upstream_dns:{% if adguardhome_upstream_dns|length <= 0 %}
  []
 {% else %}
 
-{% for prefix in adguardhome_dns64_prefixes %}
-    - {{ prefix }}
+{% for address in adguardhome_upstream_dns %}
+    - {{ address }}
 {% endfor %}
 {% endif %}
-  serve_http3: {{ adguardhome_serve_http3 }}
-  use_http3_upstreams: {{ adguardhome_use_http3_upstreams }}
-  serve_plain_dns: {{ adguardhome_serve_plain_dns }}
+  cache_optimistic_answer_ttl: {{ adguardhome_cache_optimistic_answer_ttl }}
+  cache_optimistic_max_age: {{ adguardhome_cache_optimistic_max_age }}
+  fastest_timeout: {{ adguardhome_fastest_timeout }}
+  upstream_timeout: {{ adguardhome_upstream_timeout }}
+  max_goroutines: {{ adguardhome_max_goroutines }}
+  ratelimit_subnet_len_ipv4: {{ adguardhome_ratelimit_subnet_len_ipv4 }}
+  ratelimit_subnet_len_ipv6: {{ adguardhome_ratelimit_subnet_len_ipv6 }}
+  cache_ttl_max: {{ adguardhome_cache_ttl_max }}
+  cache_ttl_min: {{ adguardhome_cache_ttl_min }}
+  cache_size: {{ adguardhome_cache_size }}
+  ratelimit: {{ adguardhome_ratelimit }}
+  port: {{ adguardhome_dnsport }}
+  aaaa_disabled: {{ adguardhome_aaaa_disabled}}
+  anonymize_client_ip: {{ adguardhome_anonymize_client_ip }}
+  bootstrap_prefer_ipv6: {{ adguardhome_bootstrap_prefer_ipv6 }}
+  cache_enabled: {{ adguardhome_cache_enabled }}
+  cache_optimistic: {{ adguardhome_cache_optimistic }}
+  enable_dnssec: {{ adguardhome_enable_dnssec }}
+  handle_ddr: {{ adguardhome_handle_ddr }}
   hostsfile_enabled: {{ adguardhome_hostsfile_enabled }}
-  pending_requests:
-    enabled: {{ adguardhome_pending_requests_enabled }}
+  refuse_any: {{ adguardhome_refuse_any }}
+  serve_http3: {{ adguardhome_serve_http3 }}
+  serve_plain_dns: {{ adguardhome_serve_plain_dns }}
+  use_dns64: {{ adguardhome_use_dns64 }}
+  use_http3_upstreams: {{ adguardhome_use_http3_upstreams }}
+  use_private_ptr_resolvers: {{ adguardhome_use_private_ptr_resolvers }}
 tls:
   enabled: {{ adguardhome_tls_enabled }}
   server_name: {{ adguardhome_tls_server_name }}
@@ -201,8 +201,8 @@ querylog:
   interval: {{ adguardhome_querylog_interval }}
   size_memory: {{ adguardhome_querylog_size_memory }}
   enabled: {{ adguardhome_querylog_enabled }}
-  ignored_enabled: {{ adguardhome_querylog_ignored_enabled }}
   file_enabled: {{ adguardhome_querylog_file_enabled }}
+  ignored_enabled: {{ adguardhome_querylog_ignored_enabled }}
 statistics:
   dir_path: {{ adguardhome_statistics_dir_log }}
 {# NOT IMPLEMENTED - Statistics ignored #}
@@ -241,16 +241,11 @@ user_rules:{% if adguardhome_user_rules|length <= 0 %}
 {% endfor %}
 {% endif %}
 dhcp:
-  enabled: {{ adguardhome_dhcp_enabled}}
-  interface_name: {{ adguardhome_dhcp_interface_name }}
-  local_domain_name: {{ adguardhome_local_domain_name }}
   dhcpv4:
     gateway_ip: {{ adguardhome_dhcp_gateway_ip }}
-    subnet_mask: {{ adguardhome_dhcp_subnet_mask }}
     range_start: {{ adguardhome_dhcp_range_start }}
     range_end: {{ adguardhome_dhcp_range_end }}
-    lease_duration: {{ adguardhome_dhcp_lease_duration }}
-    icmp_timeout_msec: {{ adguardhome_dhcp_icmp_timeout_msec }}
+    subnet_mask: {{ adguardhome_dhcp_subnet_mask }}
     options:{% if adguardhome_dhcp_options|length <= 0 %}
  []
 {% else %}
@@ -259,11 +254,16 @@ dhcp:
     - {{ option }}
 {% endfor %}
 {% endif %}
+    lease_duration: {{ adguardhome_dhcp_lease_duration }}
+    icmp_timeout_msec: {{ adguardhome_dhcp_icmp_timeout_msec }}
   dhcpv6:
     range_start: {{ adguardhome_dhcp6_range_start }}
     lease_duration: {{ adguardhome_dhcp6_lease_duration }}
     ra_slaac_only: {{ adguardhome_dhcp6_slaac_only }}
     ra_allow_slaac: {{ adguardhome_dhcp6_allow_slaac }}
+  enabled: {{ adguardhome_dhcp_enabled}}
+  interface_name: {{ adguardhome_dhcp_interface_name }}
+  local_domain_name: {{ adguardhome_local_domain_name }}
 filtering:
 {# NOT IMPLEMENTED #}
   blocking_ipv4: ""
@@ -312,6 +312,7 @@ filtering:
     - {{ safe_fs_pattern }}
 {% endfor %}
 {% endif %}
+  max_http_size: {{ adguardhome_max_http_size }}
   safebrowsing_cache_size: {{ adguardhome_safebrowsing_cache_size }}
   safesearch_cache_size: {{ adguardhome_safeseach_cache_size }}
   parental_cache_size: {{ adguardhome_parental_cache_size }}
@@ -325,11 +326,11 @@ filtering:
   protection_enabled: {{ adguardhome_protection_enabled }}
 clients:
   runtime_sources:
-    whois: {{ adguardhome_runtime_sources_whois }}
     arp: {{ adguardhome_runtime_sources_arp }}
-    rdns: {{ adguardhome_runtime_sources_rdns }}
     dhcp: {{ adguardhome_runtime_sources_dhcp }}
     hosts: {{ adguardhome_runtime_sources_hosts }}
+    rdns: {{ adguardhome_runtime_sources_rdns }}
+    whois: {{ adguardhome_runtime_sources_whois }}
   persistent:{% if adguardhome_clients|length <= 0 %}
  []
 {% else %}
@@ -379,16 +380,16 @@ clients:
 {% endfor %}
 {% endif %}
 log:
-  enabled: {{ adguardhome_log_enabled }}
   file: {{ adguardhome_log_file }}
+  max_age: {{ adguardhome_log_max_age }}
   max_backups: {{ adguardhome_log_max_backups }}
   max_size: {{ adguardhome_log_max_size }}
-  max_age: {{ adguardhome_log_max_age }}
   compress: {{ adguardhome_log_compress }}
+  enabled: {{ adguardhome_log_enabled }}
   local_time: {{ adguardhome_log_localtime }}
   verbose: {{ adguardhome_verbose }}
 os:
   group: {{ adguardhome_os_group }}
   user: {{ adguardhome_os_user }}
   rlimit_nofile: {{ adguardhome_rlimit_nofile }}
-schema_version: 34
+schema_version: 35

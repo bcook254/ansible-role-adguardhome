@@ -3,15 +3,11 @@ Ansible Role: adguardhome
 
 Installs AdGuardHome on Linux machines.
 
-Versioning Policy
------------------
-Each minor version of this role is designed to be compatible with the corresponding patch release of `AdGuardHome`. For example, version `107.77.x` is compatible with `AdGuardHome` version `0.107.77`. This is due to breaking changes introduced in the settings file and allows for bug fix releases in the role between updates.
-
 Install
 -------
 Using ansible galaxy
 
-`ansible-galaxy install bcook254.adguardhome>=107.77,<107.78`
+`ansible-galaxy install bcook254.adguardhome>=1.0.2,<1.1`
 
 Requirements
 ------------
@@ -24,7 +20,7 @@ Role Variables
 --------------
 A non-exhuastive list of available variables is listed below, along with their default vaules. For a list of variables available for the AdguardHome configuration file, please see `defaults/main.yml`.
 
-    adguardhome_version: 0.107.77
+    adguardhome_version: 1.0.2
 
 The version of AdGuardHome to be installed.
 
@@ -51,7 +47,7 @@ Default file names for the AdguardHome binary and config file.
 
     adguardhome_download_uri:
 
-Optional URI that will override the default AdGuardHome URL constructed by this role. The URI must point to a tarball that has the same structure as the official AdGuardHome release files. If it is a file location, the file must already exist on the remote machine. This is only necessary for custom/local builds or architectures this role does not yet properly detect.
+Optional URI that will override the default AdGuardHome URL constructed by this role. The URI must point to a tarball that has the same structure as the official AdGuardHome release files. If it is a file location, the file must already exist on the remote machine. This is only necessary for custom/local builds or architectures this role does not yet detect.
 
 Dependencies
 ------------
