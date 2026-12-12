@@ -1,5 +1,5 @@
 ---
-adguardhome_version: 0.107.77
+adguardhome_version: 1.0.2
 adguardhome_user: adguardhome
 adguardhome_group: adguardhome
 adguardhome_daemon: adguardhome
@@ -18,7 +18,7 @@ adguardhome_users: []
 adguardhome_auth_attempts: 5
 adguardhome_block_auth_min: 15
 adguardhome_http_proxy: '""'
-adguardhome_language: '""'
+adguardhome_language: 'en'
 adguardhome_web_session_ttl: 30d
 adguardhome_dnshosts:
   - 127.0.0.1
@@ -183,3 +183,4 @@ adguardhome_doh_routes:
   - GET /dns-query/{ClientID}
   - POST /dns-query/{ClientID}
 adguardhome_doh_insecure_enabled: "{{ adguardhome_tls_allow_unencrypted_doh | default('false') }}"
+adguardhome_max_http_size: 256MB

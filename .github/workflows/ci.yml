@@ -28,6 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
+          - name: ubuntu2604
+            image: docker.io/geerlingguy/docker-ubuntu2604-ansible:latest
           - name: ubuntu2404
             image: docker.io/geerlingguy/docker-ubuntu2404-ansible:latest
           - name: ubuntu2204
@@ -35,12 +37,10 @@ jobs:
           - name: debian13
             image: docker.io/geerlingguy/docker-debian13-ansible:latest
           - name: debian12
-            image: docker.io/geerlingguy/docker-debian12-ansible:latest
-          - name: debian11
             image: docker.io/geerlingguy/docker-debian11-ansible:latest
-          - name: fedora43
+          - name: fedora45
             image: docker.io/geerlingguy/docker-fedora43-ansible:latest
-          - name: fedora42
+          - name: fedora44
             image: docker.io/geerlingguy/docker-fedora42-ansible:latest
           - name: centosstream10
             image: ghcr.io/bcook254/docker-centosstream10-ansible:latest
@@ -54,7 +54,7 @@ jobs:
         run: python -m pip install molecule molecule-plugins[docker]
 
       - name: Run Molecule tests.
-        run: molecule test --driver-name docker
+        run: molecule test
         env:
           PLATFORM_NAME: ${{ matrix.platform.name }}
           PLATFORM_IMAGE: ${{ matrix.platform.image }}
